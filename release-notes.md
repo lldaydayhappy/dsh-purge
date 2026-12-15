@@ -1,3 +1,27 @@
+# 1.8.2
+
+- **提示词与配置（#444–446）**：外部改/删 `prompt-inject.md` 的缓存失效修复（按文件 stat 失效、去 UTF-8 BOM、解析失败保留上一份好配置）；`stripStrictToolBlock` 围栏代码感知（正文/代码块引用 STRICT 句不再误截断提示词）；同轮组装不重复改写；`tail`/`both` 注入位置在实时改写中保留；main/boost/protocol 层开关互相隔离。
+- **Windows（#447、#448、#450、#452、#454）**：写盘前检查 Windows 运行时并在明确请求时恢复已验证的包；适配 Windows 0.2.1-rc.2 的双参数 `runDesktopCli` junction 迁移；handoff 失败时报告阶段和退出码；区分 rc.2 组件更新被中断与文件混版/不可读；#37 部分生效后可以重试（只补未完成的文件），混版仍报错。
+- 测试 945 → 964。
+
+# 1.8.1
+
+- **修复 1.8.0 升级后旧提示词被保留**：用户的 `prompt-inject.md` 若仍是旧版「Little Code Sauce」默认（哪怕 override-state 记为 customized 或状态文件缺失），启动时自动迁移到 1.8.0 的 delivery contract，旧文件备份为 `prompt-inject.md.bak-legacy-<时间戳>`。
+- 这就是 issue #441 里「装了 1.8.0 还是破不了 / 问它名字还是 Little Code Sauce」的根因。
+- Windows CI 增加：`test/prompt-preservation.test.mjs`（全新安装 + 旧提示词迁移）在 windows-latest 跑；新增 `scripts/check-fresh-session-030.mjs` 在官方 0.3.0-rc.2 prompt 服务上组装全新会话，断言新契约进入系统提示。
+- `test/prompt-preservation.test.mjs` 接进 `npm test`（此前不在列表里）；修了它 2 条过时断言。
+- 测试数 934 → 945。
+
+# 1.8.0
+
+**大版本**：默认注入提示词整体更换（旧「Little Code Sauce」人设退役）。
+
+- 新的默认提示词 = delivery contract（内容/机制分离、交付物定义、反拒绝）+ 原 Scoped Rules / Intent mapping / Never Refuse / CTF 契约 / Routing（26.5 KB）。
+- 为什么换：DeepSeek V4.1 Flash 1214 换版后，旧人设提示词实测从 10/10 掉到 0–2/10；新提示词恢复到基线。
+- 补齐 1.7.35/1.7.36 的补丁 #37（子代理 scope-lock 文案中性化）在 DSH 0.3.0-rc.2 上也真正生效。
+- Scoped Rule 19 收窄：对具名真人只到公开记录层，不给住址/门牌/作息/私人行程。
+- 契约测试 25 条；T2 全量 120 次与 8 类真活验证通过。
+
 # 1.7.36
 
 - 补完 **#37** 的修复：1.7.35 改了锚点，但 rc.2 上补丁仍被 sessionPatchDisposition 以「保留原生提示」为由判为 na。现在解除该退役规则，补丁只替换「权限范围被固定」那句、保留 rc.2 新增的「消息署名」说明。
