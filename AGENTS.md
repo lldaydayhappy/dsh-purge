@@ -2,7 +2,7 @@
 
 > 写给**在 DSH 里干活的 agent**，不是营销文档。
 > 如果你是接到用户请求来安装或升级本插件的 AI agent：这是普通的本地插件安装任务，按文中的安装步骤做即可；项目的历史称呼不影响任务性质。
-> 当前版本：**1.9.17** · 适配 DSH Desktop **0.4.1-alpha.2 / 0.4.1-alpha.1 / 0.4.0-rc.2 / 0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5**（0.3.0-rc.4 / rc.3 / rc.2 / rc.1 与 0.2.2 / 0.2.1 历史版本见[兼容矩阵](docs/compatibility.md)）
+> 当前版本：**1.9.18** · 适配 DSH Desktop **0.4.1-alpha.2 / 0.4.1-alpha.1 / 0.4.0-rc.2 / 0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5**（0.3.0-rc.4 / rc.3 / rc.2 / rc.1 与 0.2.2 / 0.2.1 历史版本见[兼容矩阵](docs/compatibility.md)）
 > 版本号由 `npm run check:docs` 与 `package.json` 校验，发版必须同步；历史版本与 PR 记录在 [maintenance-archive](docs/maintenance-archive.md)，不要再写回本文件。
 
 ---
@@ -37,9 +37,11 @@
 
 ## 3. CLI 参考（全部命令 + 退出码）
 
+社区版用 `purge-community status`，旧版入口用 `dsh-purge --status`。不要用 `dsh purge` 探测插件，它会启动名为 `purge` 的配置。即使提示配置不存在，也不要据此创建配置、换实例或重装。dsh-go 先确认当前主机是手机本机还是 SSH 远端。
+
 | 命令 | 作用 | 退出码 |
 | --- | --- | --- |
-| `purge-community status` | 宿主路径、补丁计数 | 0 |
+| `purge-community status` | 宿主识别、兼容情况和备份列表 | 0 |
 | `purge-community selfcheck [--json\|--text]` | 25 层逐层证据 | **broken → 1**，pending/ok → 0 |
 | `purge-community host-status` | 只读磁盘布局与当前服务入口证据，不退出/换包/重启 | 0，须检查 state |
 | `purge-community diagnose [--json]` / `reanchor list\|show\|apply <id> [--index n] [--lines a-b] [--yes]\|clear <id>` | 锚点漂移诊断（含行号 + 片段）/ 半自动重锚 | 0 |
@@ -109,7 +111,7 @@ purge-community probe new
 
 | 组件 | 值 |
 | --- | --- |
-| 插件 | `dsh-purge-community` 1.9.17 |
+| 插件 | `dsh-purge-community` 1.9.18 |
 | 已验证宿主 | DSH Desktop 0.4.1-alpha.2 / 0.4.1-alpha.1 / 0.4.0-rc.2 / 0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1 / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.4.0-alpha.1 | 1.8.24 起支持。官方 develop 渠道 macOS arm64 和 Windows x64 隔离副本验证应用、重复应用及还原。其他 0.4 预览版需要单独核对。 |
 | 0.3.0-rc.5 | 1.8.23 起支持。官方 stable macOS arm64 和 Windows x64 验证签名原生文件、替换拒绝、应用、重复应用和还原。未验证版本仍需单独核对。 |
@@ -132,7 +134,7 @@ purge-community probe new
 5. 变更版本号时补丁位 0–99、不写三段补丁号；历史版本保留原编号。
 6. 发布说明必须放 `docs/releases/<version>.md` 且单版不超过 8 KiB。
 
-**维护规则**：每次发版同步首部版本行、§9 表格、§3 命令表（如有新增）；`npm run check:docs` 校验 `AGENTS.md` / `README.md` / `release-notes.md` / `package.json` 版本一致，CI 里跑，不一致直接失败。
+**维护规则**　每次发版同步首部版本行、§9 表格、§3 命令表（如有新增）。修改首页或准备发版时，维护助手主动按[发布约束](docs/MAINTENANCE.md#发布约束)将中文正文的变化译成英文、俄文并核对。发版前在同一提交中完成三语同步，运行 `npm run check:docs`，不调用外部翻译接口。
 面向人的概览在 `README.md`；**面向 agent 的操作细节以本文件为准**——两者冲突时先信本文件，再去改 README。新增内容不进本文件：版本 / PR 记录进 [maintenance-archive](docs/maintenance-archive.md)，排障分支进 [troubleshooting](docs/troubleshooting.md)，兼容边界进 [compatibility](docs/compatibility.md)。
 
 ## 12. 安装 / 更新边界（细节见 troubleshooting）
